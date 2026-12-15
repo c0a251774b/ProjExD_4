@@ -106,6 +106,7 @@ class Bomb(pg.sprite.Sprite):
     """
     爆弾に関するクラス
     """
+
     colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0), (255, 0, 255), (0, 255, 255)]
 
     def __init__(self, emy: "Enemy", bird: Bird):
@@ -241,12 +242,39 @@ class Score:
         self.image = self.font.render(f"Score: {self.value}", 0, self.color)
         screen.blit(self.image, self.rect)
 
+class Life:
+    """
+    ライフ(残機)を表示するクラス
+    """
+    def __init__(self,num: int):
+        """
+        ハートのSurfaceを生成する
+        引数 num：初期残機数
+        """
+        self.num=num
+        self.image = pg.Surface((40, 40), pg.SRCALPHA)
+
+        points = [(16*math.sin(t/100)**3+20,-(13*math.cos(t/100)-5*math.cos(2*t/100)-2*math.cos(3*t/100)-math.cos(4*t/100))+20) for t in range(0,628)]
+        pg.draw.polygon(self.image, (255, 0, 0),points)
+
+    def update(self, screen: pg.Surface):
+        """
+        残機数分のハートを画面右下に表示する
+        """
+        for i in range(self.num):
+            rect = self.image.get_rect()
+            rect.center = (WIDTH-50-40*i, HEIGHT-50)
+            screen.blit(self.image, rect)
+
+
 
 def main():
     pg.display.set_caption("真！こうかとん無双")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load(f"fig/pg_bg.jpg")
     score = Score()
+
+    life = Life(3)
 
     bird = Bird(3, (900, 400))
     bombs = pg.sprite.Group()
@@ -256,6 +284,7 @@ def main():
 
     tmr = 0
     clock = pg.time.Clock()
+
     while True:
         key_lst = pg.key.get_pressed()
         for event in pg.event.get():
@@ -282,12 +311,23 @@ def main():
             exps.add(Explosion(bomb, 50))  # 爆発エフェクト
             score.value += 1  # 1点アップ
 
-        for bomb in pg.sprite.spritecollide(bird, bombs, True):  # こうかとんと衝突した爆弾リスト
-            bird.change_img(8, screen)  # こうかとん悲しみエフェクト
-            score.update(screen)
-            pg.display.update()
-            time.sleep(2)
-            return
+        # for bomb in pg.sprite.spritecollide(bird, bombs, True):  # こうかとんと衝突した爆弾リスト
+        #     bird.change_img(8, screen)  # こうかとん悲しみエフェクト
+        #     score.update(screen)
+        #     pg.display.update()
+        #     time.sleep(2)
+        #     return
+
+        for bomb in pg.sprite.spritecollide(bird, bombs, True):
+            life.num -= 1  
+    
+            if life.num <= 0:
+                bird.change_img(8, screen)
+                score.update(screen)
+                life.update(screen)
+                pg.display.update()
+                time.sleep(2)
+                return
 
         bird.update(key_lst, screen)
         beams.update()
@@ -299,6 +339,7 @@ def main():
         exps.update()
         exps.draw(screen)
         score.update(screen)
+        life.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
