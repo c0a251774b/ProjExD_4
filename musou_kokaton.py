@@ -320,7 +320,7 @@ def main():
         for grav, hit_bombs in pg.sprite.groupcollide(
             gravities, bombs, False, True).items():
                 for bomb in hit_bombs:
-                    exps.add(Explosion(bomb, 50 ))
+                    exps.add(Explosion(bomb, 50))
 
         # 重力場と敵機の衝突判定
         for grav, hit_emys in pg.sprite.groupcollide(
