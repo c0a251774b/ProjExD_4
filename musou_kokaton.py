@@ -175,6 +175,33 @@ class Beam(pg.sprite.Sprite):
             self.kill()
 
 
+class Shiled(pg.sprite.Sprite):
+    def __init__(self, bird: Bird, life: int):
+        super().__init__()
+        self.bird = bird
+        vx, vy = self.bird.dire
+        
+        self.life = life
+
+        self.image = pg.Surface((20, bird.rect.height*2))
+        pg.draw.rect(self.image, (0, 0, 255), (0, 0, 20, bird.rect.height*2))
+        self.image.set_colorkey((0, 0, 0))
+
+        self.rect = self.image.get_rect()
+        self.rect = self.image.get_rect()
+        self.rect.centerx = bird.rect.centerx + bird.rect.width * vx
+        self.rect.centery = bird.rect.centery + bird.rect.height * vy
+
+        theta = math.degrees(math.atan2(-vy, vx))
+        self.image = pg.transform.rotozoom(self.image, theta, 1.0)
+        self.image.set_colorkey((0, 0, 0))
+
+    def update(self):
+        self.life -= 1
+        if self.life <= 0:
+            self.kill()
+
+
 class Explosion(pg.sprite.Sprite):
     """
     爆発に関するクラス
@@ -261,6 +288,7 @@ def main():
     beams = pg.sprite.Group()
     exps = pg.sprite.Group()
     emys = pg.sprite.Group()
+    shield = pg.sprite.Group()
 
     tmr = 0
     clock = pg.time.Clock()
@@ -271,10 +299,18 @@ def main():
                 return 0
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 beams.add(Beam(bird))
+<<<<<<< HEAD
             if event.type == pg.KEYDOWN and event.key ==  pg.K_RSHIFT and score.value >= 100:
                 bird.state = "hyper"
                 bird.hyper_life = 500
                 score.value -= 100
+=======
+            if event.type == pg.KEYDOWN and event.key == pg.K_s:
+                if not shield and score.value >= 50:
+                    shield.add(Shiled(bird, 400))
+                    score.value -= 50
+            
+>>>>>>> 7ca9541645bfc6789ede2ee7a2bda47989cc962f
         screen.blit(bg_img, [0, 0])
 
         if tmr%200 == 0:  # 200フレームに1回，敵機を出現させる
@@ -306,6 +342,9 @@ def main():
                 exps.add(Explosion(bomb, 50))  # 爆発エフェクト
                 score.value += 1  # 1点アップ
 
+        for bomb in pg.sprite.groupcollide(shield, bombs, False, True).keys():
+            exps.add(Explosion(bomb, 50))
+
         bird.update(key_lst, screen)
         beams.update()
         beams.draw(screen)
@@ -316,6 +355,8 @@ def main():
         exps.update()
         exps.draw(screen)
         score.update(screen)
+        shield.update()
+        shield.draw(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
