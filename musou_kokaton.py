@@ -318,6 +318,23 @@ class EMP(pg.sprite.Sprite):
         if self.life <= 0:
             self.kill()
 
+#追加機能2：重力場  
+class Gravity(pg.sprite.Sprite):
+    def __init__(self, life):
+        super().__init__()
+        self.image = pg.Surface((WIDTH, HEIGHT))
+        pg.draw.rect(self.image, (0, 0, 0),
+                     (0, 0, WIDTH, HEIGHT))
+        self.image.set_alpha(128)
+        self.rect = self.image.get_rect()
+        self.life = life
+
+    def update(self):
+        self.life -= 1
+        if self.life < 0:
+            self.kill()
+
+
 def main():
     pg.display.set_caption("真！こうかとん無双")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -331,6 +348,8 @@ def main():
     emys = pg.sprite.Group()
     shield = pg.sprite.Group()
     emps = pg.sprite.Group()
+
+    gravities = pg.sprite.Group() #追加機能2のグループの追加
 
     tmr = 0
     clock = pg.time.Clock()
@@ -354,6 +373,12 @@ def main():
                 if score.value > 20 and len(emps) == 0:
                     emps.add(EMP(screen,emys,bombs))
                     score.value -= 20
+
+            #追加機能2のenterキーを押したときに発動するという処理
+            if event.type == pg.KEYDOWN and event.key == pg.K_RETURN:
+                if score.value > 200 and len(gravities) == 0:
+                    gravities.add(Gravity(400))
+                    score.value -= 200
 
         screen.blit(bg_img, [0, 0])
 
@@ -395,6 +420,22 @@ def main():
 
         
 
+
+        # 重力場と爆弾の衝突判定
+        for grav, hit_bombs in pg.sprite.groupcollide(
+            gravities, bombs, False, True).items():
+                for bomb in hit_bombs:
+                    exps.add(Explosion(bomb, 50))
+
+        # 重力場と敵機の衝突判定
+        for grav, hit_emys in pg.sprite.groupcollide(
+            gravities, emys, False, True).items():
+                for emy in hit_emys:
+                    exps.add(Explosion(emy, 100))
+
+        screen.blit(bg_img, [0, 0])
+
+
         bird.update(key_lst, screen)
         beams.update()
         beams.draw(screen)
@@ -408,6 +449,11 @@ def main():
         shield.update()
         shield.draw(screen)
         emps.update()
+
+        #画面に表示
+        gravities.update()
+        gravities.draw(screen)
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
