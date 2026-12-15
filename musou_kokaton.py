@@ -299,18 +299,15 @@ def main():
                 return 0
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 beams.add(Beam(bird))
-<<<<<<< HEAD
             if event.type == pg.KEYDOWN and event.key ==  pg.K_RSHIFT and score.value >= 100:
                 bird.state = "hyper"
                 bird.hyper_life = 500
                 score.value -= 100
-=======
             if event.type == pg.KEYDOWN and event.key == pg.K_s:
                 if not shield and score.value >= 50:
                     shield.add(Shiled(bird, 400))
                     score.value -= 50
             
->>>>>>> 7ca9541645bfc6789ede2ee7a2bda47989cc962f
         screen.blit(bg_img, [0, 0])
 
         if tmr%200 == 0:  # 200フレームに1回，敵機を出現させる
